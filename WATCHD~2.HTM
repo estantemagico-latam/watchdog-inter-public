@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchdog Daily Inter</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f5f7; --card:#ffffff; --ink:#1f2733; --muted:#6b7382; --line:#e7e9ee;
+  --blue:#2f6bff; --blue-soft:#e9f0ff;
+  --green:#12855a; --green-soft:#e4f6ec;
+  --red:#d0402c; --red-soft:#fce7e3;
+  --amber:#b5730a; --amber-soft:#fdf1db;
+  --chip:#f1f2f5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;}
+.appbar{background:var(--card);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#5b4bdb,#2f6bff);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:.5px;}
+.appbar .title{font-weight:700;font-size:15px;line-height:1.1}
+.appbar .title small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;margin-top:2px}
+.appbar .spacer{flex:1}
+.appbar .date{color:var(--muted);font-size:12.5px;margin-right:6px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:var(--chip);color:var(--muted);}
+.badge .d{width:7px;height:7px;border-radius:50%}
+.badge.ok .d{background:var(--green)} .badge.ok{background:var(--green-soft);color:var(--green)}
+.badge.warn{background:var(--amber-soft);color:var(--amber)}
+.badge.muted .d{background:#9aa2af}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 22px 70px}
+.demo{background:var(--amber-soft);color:var(--amber);border:1px solid #f2dfb0;border-radius:10px;padding:9px 13px;font-size:12.5px;margin:14px 0}
+.section-label{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700;margin:18px 2px 8px}
+.section-label .right{float:right;text-transform:none;letter-spacing:0;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+.todo-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.todo-head .t{font-weight:700}
+.todo-head .sub{color:var(--muted);font-weight:500}
+.todo-head .spacer{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.btn:hover{background:#f7f8fa}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--muted);display:flex;gap:7px;align-items:center}
+.tab .n{background:var(--chip);color:var(--muted);border-radius:999px;padding:0 7px;font-size:11px;font-weight:700}
+.tab.active{border-color:var(--blue);color:var(--blue)}
+.tab.active .n{background:var(--blue-soft);color:var(--blue)}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;padding-top:4px;border-top:1px solid var(--line)}
+.filters .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;margin-right:2px}
+.chip{border:none;background:var(--chip);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
+.chip .n{opacity:.6;font-size:11px}
+.chip.active{background:var(--blue);color:#fff}
+.chip.active .n{opacity:.85}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-weight:700}
+tbody td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+.resp{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.st .d{width:8px;height:8px;border-radius:50%}
+.st.fazer{color:var(--muted)} .st.fazer .d{background:#9aa2af}
+.st.andamento{color:var(--blue)} .st.andamento .d{background:var(--blue)}
+.st.travado{color:var(--red)} .st.travado .d{background:var(--red)}
+.st.concluido{color:var(--green)} .st.concluido .d{background:var(--green)}
+.star{color:#d8b400;font-size:15px}
+.star.off{color:#d8dbe1}
+.acoes{color:var(--muted);font-size:15px;letter-spacing:4px}
+.prazo{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--muted);padding:20px 6px;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+.sub-card{margin-top:14px}
+.sub-title{font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px}
+.toggle button{border:none;background:#fff;padding:4px 12px;cursor:pointer;color:var(--muted)}
+.toggle button.active{background:var(--blue);color:#fff}
+ul.alist{list-style:none;margin:0;padding:0}
+ul.alist li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:9px;align-items:flex-start}
+ul.alist li:last-child{border-bottom:none}
+.ico{font-size:15px;line-height:1.3}
+.foot{color:var(--muted);font-size:11.5px;text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="appbar">
+  <div class="logo">EM</div>
+  <div class="title">Watchdog Daily Inter<small>Estante Mágica · Operação Internacional · v1.0</small></div>
+  <div class="spacer"></div>
+  <div class="date" id="hoje"></div>
+  <span class="badge muted"><span class="d"></span>Modo público</span>
+  <span class="badge warn">SSOT: fallback</span>
+  <span class="badge ok"><span class="d"></span>Ativo</span>
+</div>
+
+<div class="wrap">
+  <div class="demo" id="demoBanner">Modo exemplo: os dados abaixo são ilustrativos, só para você ver o layout. Assim que a transcrição da Daily Inter for ligada, o watchdog preenche isto com os dados reais do dia.</div>
+
+  <div class="section-label">Lista de tarefas <span class="right" id="contadorTopo"></span></div>
+
+  <div class="card">
+    <div class="todo-head">
+      <div>
+        <div class="t">To-Dos <span class="sub" id="dailyLabel"></span></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" title="No modo público a lista é somente leitura">+ Tarefa</button>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div class="filters" id="filtros"></div>
+
+    <table>
+      <thead><tr>
+        <th style="width:38%">Tarefa</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Top 3</th><th>Ações</th>
+      </tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Javier e Inteligência Estratégica</div>
+
+  <div class="card sub-card">
+    <div class="sub-title"># Resumos Temáticos do Javier</div>
+    <div id="resumos"></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="sub-title">⚠️ Alertas do Javier
+        <span style="flex:1"></span>
+        <span class="toggle" data-grp="alertas"><button class="active" data-v="ativos">Ativos</button><button data-v="arquivados">Arquivados</button></span>
+      </div>
+      <ul class="alist" id="alertas"></ul>
+    </div>
+    <div class="card">
+      <div class="sub-title">💡 Insights do Javier
+        <span style="flex:1"></span>
+        <span class="toggle" data-grp="insights"><button class="active" data-v="ativos">Ativos</button><button data-v="arquivados">Arquivados</button></span>
+      </div>
+      <ul class="alist" id="insights"></ul>
+    </div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+// ===== FONTE DE DADOS (SSOT / fallback) =====
+// O robo agendado regenera este bloco todo dia apos a Daily Inter.
+const DATA = {
+  daily: "Daily Inter · 08 de jul. de 2026",
+  geradoEm: "modo exemplo",
+  exemplo: true,
+  tarefas: [
+    {tarefa:"Enviar lista de escolas piloto México para a base", responsavel:"Norismar", prazo:"2026-07-09", status:"andamento", top3:true, concluida:false},
+    {tarefa:"Revisar funil de agendadas na Colômbia e apontar quedas", responsavel:"Andrea", prazo:"2026-07-09", status:"fazer", top3:true, concluida:false},
+    {tarefa:"Destravar integração de dados do CRM com o BI", responsavel:"Kaka", prazo:"2026-07-10", status:"travado", top3:true, concluida:false},
+    {tarefa:"Consolidar taxa de efetividade por SDR (semana)", responsavel:"Norismar", prazo:"2026-07-10", status:"fazer", top3:false, concluida:false},
+    {tarefa:"Alinhar meta de conversão semanal com o time", responsavel:"O grupo", prazo:"2026-07-08", status:"concluido", top3:false, concluida:true}
+  ],
+  resumos: [
+    {tema:"Colômbia", texto:"Volume de reuniões realizadas abaixo da meta; foco em efetividade de contato telefônico."},
+    {tema:"México", texto:"Base reagindo bem; priorizar escolas piloto e acelerar envio de listas."}
+  ],
+  alertas: [
+    {texto:"Taxa de reuniões realizadas na Colômbia caiu na semana. Requer atenção da liderança.", data:"08/07", arquivado:false},
+    {texto:"Integração CRM x BI parada há 2 dailys, bloqueia visibilidade de dados.", data:"08/07", arquivado:false}
+  ],
+  insights: [
+    {texto:"Escolas do México com material acima de 5% tendem a fechar mais rápido: priorizar follow up.", data:"08/07", arquivado:false}
+  ]
+};
+
+const STATUS_LABEL = {fazer:"A fazer", andamento:"Em andamento", travado:"Travado", concluido:"Concluído"};
+
+let state = {tab:"abertas", filtro:"todos", alertasView:"ativos", insightsView:"ativos"};
+
+function fmtPrazo(iso){
+  if(!iso) return "";
+  const m = iso.match(/(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[3]+"/"+m[2] : iso;
+}
+function abertas(){ return DATA.tarefas.filter(t=>!t.concluida); }
+function concluidas(){ return DATA.tarefas.filter(t=>t.concluida); }
+function top3(){ return DATA.tarefas.filter(t=>t.top3 && !t.concluida); }
+
+function baseList(){
+  if(state.tab==="concluidas") return concluidas();
+  if(state.tab==="top3") return top3();
+  return abertas();
+}
+function visibleList(){
+  let l = baseList();
+  if(state.filtro!=="todos") l = l.filter(t=>t.responsavel===state.filtro);
+  return l;
+}
+
+function renderTabs(){
+  const tabs = [
+    {k:"abertas", label:"Tarefas Abertas", n:abertas().length},
+    {k:"concluidas", label:"Tarefas Concluídas", n:concluidas().length},
+    {k:"top3", label:"Top 3", n:top3().length}
+  ];
+  document.getElementById("tabs").innerHTML = tabs.map(t=>
+    `<div class="tab ${state.tab===t.k?"active":""}" data-k="${t.k}">${t.label} <span class="n">${t.n}</span></div>`
+  ).join("");
+  document.querySelectorAll("#tabs .tab").forEach(el=>el.onclick=()=>{state.tab=el.dataset.k; render();});
+}
+
+function renderFiltros(){
+  const base = baseList();
+  const people = [...new Set(DATA.tarefas.map(t=>t.responsavel))];
+  const order = ["Kaka","Norismar","Andrea","Nath","O grupo"];
+  people.sort((a,b)=>{
+    const ia=order.indexOf(a), ib=order.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib);
+  });
+  const chips = [{k:"todos",label:"Todos",n:base.length}]
+    .concat(people.map(p=>({k:p,label:p,n:base.filter(t=>t.responsavel===p).length})));
+  document.getElementById("filtros").innerHTML =
+    `<span class="lbl">Filtrar:</span>` +
+    chips.map(c=>`<button class="chip ${state.filtro===c.k?"active":""}" data-k="${c.k}">${c.label} <span class="n">${c.n}</span></button>`).join("");
+  document.querySelectorAll("#filtros .chip").forEach(el=>el.onclick=()=>{state.filtro=el.dataset.k; render();});
+}
+
+function renderLinhas(){
+  const l = visibleList();
+  const tb = document.getElementById("linhas");
+  if(!l.length){ tb.innerHTML = `<tr><td colspan="6"><div class="empty">Nenhuma tarefa nesta visão.</div></td></tr>`; return; }
+  tb.innerHTML = l.map(t=>`
+    <tr>
+      <td>${esc(t.tarefa)}</td>
+      <td><span class="resp">${esc(t.responsavel)}</span></td>
+      <td class="prazo">${fmtPrazo(t.prazo)}</td>
+      <td><span class="st ${t.status}"><span class="d"></span>${STATUS_LABEL[t.status]||t.status}</span></td>
+      <td><span class="star ${t.top3?"":"off"}">★</span></td>
+      <td><span class="acoes">···</span></td>
+    </tr>`).join("");
+}
+
+function renderResumos(){
+  const el = document.getElementById("resumos");
+  if(!DATA.resumos || !DATA.resumos.length){ el.innerHTML = `<div class="empty">Sem resumos temáticos disponíveis.</div>`; return; }
+  el.innerHTML = `<ul class="alist">` + DATA.resumos.map(r=>
+    `<li><span class="ico">🧭</span><div><b>${esc(r.tema)}</b><br><span style="color:var(--muted)">${esc(r.texto)}</span></div></li>`
+  ).join("") + `</ul>`;
+}
+
+function renderAlertas(){
+  const el = document.getElementById("alertas");
+  const arq = state.alertasView==="arquivados";
+  const l = (DATA.alertas||[]).filter(a=>!!a.arquivado===arq);
+  el.innerHTML = l.length ? l.map(a=>
+    `<li><span class="ico">⚠️</span><div>${esc(a.texto)} <span class="pill red">${esc(a.data||"")}</span></div></li>`
+  ).join("") : `<li><div class="empty">Sem alertas ${arq?"arquivados":"ativos"}.</div></li>`;
+}
+function renderInsights(){
+  const el = document.getElementById("insights");
+  const arq = state.insightsView==="arquivados";
+  const l = (DATA.insights||[]).filter(a=>!!a.arquivado===arq);
+  el.innerHTML = l.length ? l.map(a=>
+    `<li><span class="ico">💡</span><div>${esc(a.texto)} <span class="pill blue">${esc(a.data||"")}</span></div></li>`
+  ).join("") : `<li><div class="empty">Sem insights ${arq?"arquivados":"ativos"}.</div></li>`;
+}
+
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function render(){
+  document.getElementById("dailyLabel").textContent = DATA.daily || "";
+  const abertasN = abertas().length, conclN = concluidas().length;
+  document.getElementById("contadorTopo").textContent = (abertasN+conclN)+" tarefas · "+conclN+" concluída"+(conclN===1?"":"s");
+  document.getElementById("demoBanner").style.display = DATA.exemplo ? "block" : "none";
+  renderTabs(); renderFiltros(); renderLinhas();
+  renderResumos(); renderAlertas(); renderInsights();
+}
+
+// toggles alertas/insights
+document.querySelectorAll(".toggle").forEach(tg=>{
+  tg.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    tg.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    if(tg.dataset.grp==="alertas") state.alertasView=b.dataset.v;
+    else state.insightsView=b.dataset.v;
+    render();
+  });
+});
+
+// data de hoje
+const hoje = new Date();
+document.getElementById("hoje").textContent = hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.getElementById("foot").textContent = "Watchdog Daily Inter · gerado: "+(DATA.geradoEm||"")+" · fonte: transcrição da Daily Inter (Google Meet).";
+
+render();
+</script>
+</body>
+</html>
